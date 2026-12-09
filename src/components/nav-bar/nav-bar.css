@@ -100,10 +100,15 @@
   justify-self: start;
 }
 
-/* One line, cut off if it is too long, as iOS does. */
+/* One line, cut off if it is too long, as iOS does. Clipped only at its
+   sides, for the ellipsis: UILabel doesn't clip its glyphs, so the tails of
+   g, j, p, q and y show below the line. */
 .govuk-app-nav-bar__title {
   grid-area: title;
-  overflow: hidden;
+  /* Clipped, unlike hidden, it would otherwise be as wide as its text. */
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: visible;
   font-size: var(--app-font-body-emphasis-size);
   font-weight: var(--app-font-body-emphasis-weight);
   line-height: var(--app-font-body-emphasis-leading);
@@ -119,12 +124,17 @@
 }
 
 /* 8pt below the row puts its capitals 17pt below it, as the app's snapshots
-   measure. One line, cut off if it is too long, as iOS does by default. */
+   measure. One line, cut off if it is too long, as iOS does by default, and
+   clipped only at its sides, as the row's title is. */
 .govuk-app-nav-bar__large-title {
   /* In a column that scrolls, such as a screen's, it keeps its height rather
-     than shrinking to fit, as its hidden overflow would otherwise let it. */
+     than shrinking to fit. */
   flex-shrink: 0;
-  overflow: hidden;
+  /* Clipped, unlike hidden, it would otherwise be as wide as its text in a
+     grid or a row, pushing the screen wider. */
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: visible;
   padding: var(--app-space-small) var(--app-space-medium) 0;
   text-overflow: ellipsis;
   white-space: nowrap;

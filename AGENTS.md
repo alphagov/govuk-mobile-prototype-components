@@ -51,6 +51,7 @@ Web components that look and behave like the GOV.UK app's own, for prototyping a
 - Spacing is on the 8pt grid: `--app-space-extra-small` (4) to `--app-space-extra-large` (32). Keep a value off the grid only where the app itself has it, and say so in a comment, as `button.css` does with GovKit's 13pt.
 - Don't put a component's styles in a cascade layer. A page's styles go in one instead (the docs site loads GOV.UK Frontend into `@layer govuk-frontend`), so none of them reach inside `<govuk-app>`.
 - In the docs site, style things through our own `docs-` classes. Never select on GOV.UK Frontend's or the Eleventy plugin's classes (`govuk-*`, `x-govuk-*`, `app-*`): add a `docs-` class and style that.
+- One line of text cut off with an ellipsis is clipped only at its sides, `overflow-x: clip; overflow-y: visible`, with `min-width: 0` in a grid or a row, never `overflow: hidden`: a line as tight as the app's cuts off the tails of g, j, p, q and y, which iOS's labels don't. `npm test` checks the ones the library has.
 - Support light and dark: tokens use `light-dark()`, so a component that only uses tokens gets both.
 
 ## Docs site
@@ -65,7 +66,7 @@ Web components that look and behave like the GOV.UK app's own, for prototyping a
   - that a template's pages are there, each loads the script of every component it uses, and its `components` are exactly the ones they use;
   - that every component is in one of the catalogue index's groups, and every name there is a component;
   - and that every component, pattern and template is in the sidebar.
-- `npm run check` must pass too: it fails on anything the rule checker must have fixed, such as a raw colour.
+- `npm run check` must pass too: it fails on anything the rule checker must have fixed, such as a raw colour. So must `npm test`, which draws components in a headless Chromium (`npx playwright install chromium` the first time).
 - Check each example in light and dark against the references before calling a component done.
 - Review a change, yours or a PR, with the `library-review` skill (`.claude/skills/library-review/`) before calling it done: it runs the build, its own checks and the screenshots, and reads the change against these rules.
 

@@ -33,6 +33,7 @@
     "build": "node scripts/catalogue.js && eleventy --config=docs/eleventy.config.js",
     "catalogue": "node scripts/catalogue.js",
     "check": "node .claude/skills/library-review/scripts/check.js --strict",
+    "test": "node --test scripts/*.test.js",
     "screenshots": "node scripts/screenshots.js"
   },
   "engines": {
