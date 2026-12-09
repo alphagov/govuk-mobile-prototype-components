@@ -89,9 +89,12 @@
 }
 
 /* The system's label: it doesn't grow with Dynamic Type. iOS shows a larger
-   copy of the tab while it is held down instead. */
+   copy of the tab while it is held down instead. Clipped only at its sides,
+   for the ellipsis, so its line, 12pt for 10pt text, doesn't cut off the
+   tails of g, j, p, q and y. */
 .govuk-app-tab-bar-item__label {
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   max-width: 100%;
   font-size: var(--app-font-tab-bar-size);
   font-weight: var(--app-font-tab-bar-weight);
