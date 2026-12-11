@@ -123,7 +123,9 @@
   animation: govuk-app-story-fill var(--govuk-app-story-duration) linear forwards;
 }
 
-.govuk-app-story__body[data-paused] .govuk-app-story__fill {
+/* As the rule above, and after it, as its animation sets the play state
+   back to running. */
+.govuk-app-story__body[data-autoplay][data-paused] .govuk-app-story__segment[data-state="current"] .govuk-app-story__fill {
   animation-play-state: paused;
 }
 
