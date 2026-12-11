@@ -98,6 +98,12 @@ Getting a National Insurance number opens a screen of its own, with a back butto
 
 None of it is in the app. The age card, the tiles and their grid are the example’s own, not the library’s: they’re in `examples/young-people/proposals/`, drawn like the app’s Home, with a link card’s corners and shadow and a topic’s icons, so they could join the library later. The groups at 18 are the library’s grouped list. It also uses the screen, home header, search field, segmented control, section heading, link card, navigation bar, text, bulleted list, button, button stack, crown and tab bar. Its source is in `examples/young-people/` in the repository.
 
+### Turning 16, a story
+
+[Open the Turning 16 story](/examples/young-people/turning-16.html)
+
+What changes at 16, as five screens to tap through, like Spotify Wrapped, using the proposed [story](/components/story/) and [story card](/components/story-card/). It comes up over Home the first time the page opens in a browser session, and moves on by itself. Adding the bus pass to the wallet pauses it. Afterwards, the card at the top of Home opens it again. To see it come up again, open it in a new tab or a private window.
+
 ### What’s missing
 
 - **How the app knows your age.** It might come from GOV.UK One Login, or the user might tell it. Here, you choose.

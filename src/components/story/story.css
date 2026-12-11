@@ -1,0 +1,325 @@
+/* Proposed: a story, screens shown one at a time over the whole screen, as
+   Spotify Wrapped and Instagram's stories are. Nothing in the app does this
+   yet: the design is from a brief and Figma Make mocks, which are only a
+   guide. It is presented as UIKit presents a full-screen cover, with the
+   sheet's timing, as <govuk-app-full-screen-cover> is.
+
+   At the top, below the status bar, a progress bar of a segment for each
+   screen, 4pt tall and 4pt apart, 16pt in from the sides, then 8pt below
+   it, the back, pause and close buttons, 44pt circles of the text's colour
+   at 15%, as nothing of the app's is drawn on these colours. Both take the
+   colour of the screen's text.
+
+   Each screen's content starts below them, 16pt in from the sides, and its
+   footer, such as a button stack, is pinned below it, as on a screen. */
+
+.govuk-app-story {
+  /* The room the bar takes below the status bar, with 16pt below it. */
+  --bar-room: calc(var(--govuk-app-inset-top, 0px) + var(--app-space-extra-small) * 2 + var(--app-space-small) + var(--app-size-touch-target) + var(--app-space-medium));
+  position: relative;
+  height: 100%;
+}
+
+.govuk-app-story__behind {
+  height: 100%;
+}
+
+.govuk-app-story__body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  overflow: hidden;
+  background: var(--app-surface-page);
+  /* Focus comes here when it opens, for a screen reader to start from: the
+     screen's own buttons show where focus is from there. */
+  outline: none;
+}
+
+.govuk-app-story__body[data-open] {
+  display: block;
+}
+
+.govuk-app-story__body[data-present] {
+  animation: govuk-app-story-present 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.govuk-app-story__body[data-closing] {
+  animation: govuk-app-story-dismiss 0.35s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes govuk-app-story-present {
+  from { transform: translateY(100%); }
+}
+
+@keyframes govuk-app-story-dismiss {
+  to { transform: translateY(100%); }
+}
+
+/* The bar: the progress, then the buttons. It's the screen's text colour,
+   or the page's own for it, if it set one. */
+.govuk-app-story__bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-small);
+  padding: calc(var(--govuk-app-inset-top, 0px) + var(--app-space-extra-small)) var(--app-space-medium) 0;
+  color: var(--govuk-app-story-bar-text);
+  pointer-events: none;
+}
+
+/* The bar's colour, for the screen showing (story.js sets its background
+   here). A screen with a text colour of the page's own sets it in the
+   body's style, which wins over these. */
+.govuk-app-story__body {
+  --govuk-app-story-bar-text: var(--app-text-primary);
+}
+
+.govuk-app-story__body:is([data-background="white"], [data-background="grey"], [data-background="yellow"]) {
+  --govuk-app-story-bar-text: var(--app-story-text-dark);
+}
+
+.govuk-app-story__body:is([data-background="blue"], [data-background="navy"], [data-background="green"], [data-background="black"]) {
+  --govuk-app-story-bar-text: var(--app-story-text-light);
+}
+
+.govuk-app-story__progress {
+  display: flex;
+  gap: var(--app-space-extra-small);
+  list-style: none;
+}
+
+/* How long its screen shows, which story.js sets in its style, from the
+   screen's duration or the story's. */
+.govuk-app-story__segment {
+  --govuk-app-story-duration: 8s;
+  flex: 1;
+  height: var(--app-space-extra-small);
+  overflow: hidden;
+  border-radius: var(--app-radius-capsule);
+  background: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.govuk-app-story__fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.govuk-app-story__segment[data-state="before"] .govuk-app-story__fill,
+.govuk-app-story__segment[data-state="current"] .govuk-app-story__fill {
+  transform: scaleX(1);
+}
+
+/* Moving on by itself, the screen's segment fills over its duration, and
+   the story moves on when it's full (story.js). */
+.govuk-app-story__body[data-autoplay] .govuk-app-story__segment[data-state="current"] .govuk-app-story__fill {
+  animation: govuk-app-story-fill var(--govuk-app-story-duration) linear forwards;
+}
+
+/* As the rule above, and after it, as its animation sets the play state
+   back to running. */
+.govuk-app-story__body[data-autoplay][data-paused] .govuk-app-story__segment[data-state="current"] .govuk-app-story__fill {
+  animation-play-state: paused;
+}
+
+@keyframes govuk-app-story-fill {
+  from { transform: scaleX(0); }
+}
+
+.govuk-app-story__controls {
+  display: flex;
+  gap: var(--app-space-small);
+}
+
+.govuk-app-story__control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-size-touch-target);
+  height: var(--app-size-touch-target);
+  border: 0;
+  border-radius: var(--app-radius-capsule);
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.govuk-app-story__control:active {
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* The back button keeps its place on the first screen, so the others don't
+   move, but there's nothing to go back to. */
+.govuk-app-story__back {
+  margin-inline-end: auto;
+}
+
+.govuk-app-story__body[data-first] .govuk-app-story__back {
+  visibility: hidden;
+}
+
+.govuk-app-story__icon {
+  font-family: "Material Symbols Rounded";
+  font-size: 24px;
+}
+
+/* For screen readers only: which screen it's on. */
+.govuk-app-story__position {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.govuk-app-story__screens {
+  position: absolute;
+  inset: 0;
+  /* A press held to pause would otherwise select text, or open a menu. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A screen's own colours, if the page gives it them, in its style
+   attribute: then whether its text is readable on it is up to the page.
+   None by default, and none passed down from around the story. */
+govuk-app-story-screen {
+  --govuk-app-story-background: initial;
+  --govuk-app-story-text: initial;
+}
+
+/* A screen: its background, and its text, links and buttons in colours that
+   are readable on it, or the page's own. */
+.govuk-app-story-screen {
+  --background: var(--app-surface-page);
+  --text: var(--app-text-primary);
+  /* Nothing scrolls under a story's footer, so its divider is left out. */
+  --app-border-button-stack: transparent;
+  --app-border-row: transparent;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--govuk-app-story-background, var(--background));
+  color: var(--govuk-app-story-text, var(--text));
+  /* The browser takes the element's align attribute for the old HTML one,
+     which aligned text. Its text is aligned by what's in it. */
+  text-align: start;
+  outline: none;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+govuk-app-story-screen:not([data-state="current"]) > .govuk-app-story-screen {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The light backgrounds are light in dark mode too, so what's drawn on them
+   is as in light mode. On yellow, links are black, as GOV.UK's blue isn't
+   readable on it. */
+.govuk-app-story-screen:is([data-background="white"], [data-background="grey"], [data-background="yellow"]) {
+  --text: var(--app-story-text-dark);
+  color-scheme: light;
+}
+
+.govuk-app-story-screen[data-background="white"] { --background: var(--app-story-white); }
+.govuk-app-story-screen[data-background="grey"] { --background: var(--app-story-grey); }
+
+.govuk-app-story-screen[data-background="yellow"] {
+  --background: var(--app-story-yellow);
+  --app-text-link: var(--app-story-text-dark);
+  --app-text-link-secondary: var(--app-story-text-dark);
+  --app-text-button-secondary: var(--app-story-text-dark);
+  --app-border-button-secondary: var(--app-story-text-dark);
+}
+
+/* The dark backgrounds are dark in light mode too, so what's drawn on them
+   is as in dark mode: white text, and the bright green primary button. On
+   blue and green, grey and pale blue text isn't readable, so it's white. */
+.govuk-app-story-screen:is([data-background="blue"], [data-background="navy"], [data-background="green"], [data-background="black"]) {
+  --text: var(--app-story-text-light);
+  color-scheme: dark;
+}
+
+.govuk-app-story-screen[data-background="navy"] { --background: var(--app-story-navy); }
+.govuk-app-story-screen[data-background="black"] { --background: var(--app-story-black); }
+
+.govuk-app-story-screen:is([data-background="blue"], [data-background="green"]) {
+  --app-text-secondary: var(--app-story-text-light);
+  --app-text-link-secondary: var(--app-story-text-light);
+  --app-text-button-secondary: var(--app-story-text-light);
+  --app-border-button-secondary: var(--app-story-text-light);
+}
+
+.govuk-app-story-screen[data-background="blue"] { --background: var(--app-story-blue); }
+
+/* On green, the primary button is black, as on the app's own green screens. */
+.govuk-app-story-screen[data-background="green"] {
+  --background: var(--app-story-green);
+  --app-surface-button-primary: var(--app-surface-button-black);
+  --app-surface-button-primary-pressed: var(--app-surface-button-black-pressed);
+  --app-text-button-primary: var(--app-text-button-black);
+  --app-shadow-button-primary: var(--app-shadow-button-black);
+  --app-shadow-button-primary-pressed: var(--app-shadow-button-black-pressed);
+}
+
+/* The content scrolls if it's too long, below the bar, at the top, middle
+   or bottom of the room it has. */
+.govuk-app-story-screen__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--app-space-medium);
+  min-height: 0;
+  padding: var(--bar-room) var(--app-space-medium) max(var(--govuk-app-inset-bottom, 0px), var(--app-space-medium));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* A footer leaves room for the home indicator itself. */
+.govuk-app-story-screen:has(.govuk-app-story-screen__footer) .govuk-app-story-screen__content {
+  padding-bottom: var(--app-space-medium);
+}
+
+.govuk-app-story-screen[data-align="center"] .govuk-app-story-screen__content {
+  justify-content: safe center;
+}
+
+.govuk-app-story-screen[data-align="end"] .govuk-app-story-screen__content {
+  justify-content: safe end;
+}
+
+.govuk-app-story-screen__footer {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .govuk-app-story__body[data-present],
+  .govuk-app-story__body[data-closing] {
+    animation: none;
+  }
+
+  /* Nothing moves on by itself: each screen's segment is full while it
+     shows, and there's nothing to pause. */
+  .govuk-app-story__body[data-autoplay] .govuk-app-story__segment[data-state="current"] .govuk-app-story__fill {
+    animation: none;
+  }
+
+  .govuk-app-story__pause {
+    display: none;
+  }
+
+  .govuk-app-story-screen {
+    transition: none;
+  }
+}

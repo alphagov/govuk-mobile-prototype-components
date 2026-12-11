@@ -1,0 +1,106 @@
+/* Proposed: a card that opens a story, such as at the top of Home, where the
+   app puts its banners. Nothing in the app does this yet: it's shaped like
+   the app's banner and link card, 16pt in from every side, its corners
+   rounded 10pt, with its title in Title 2, bold, its text in Body, 8pt
+   below, and an arrow below that. An image, if it has one, is on the
+   right, 16pt from the text.
+
+   Its background is one of a story screen's, so it can match the story it
+   opens, with text readable on it, the same in light and dark. */
+
+.govuk-app-story-card {
+  --background: var(--app-story-blue);
+  --text: var(--app-story-text-light);
+  position: relative;
+  border-radius: 10px; /* GovKit's roundedBorder, off the grid */
+  background: var(--background);
+  color: var(--text);
+}
+
+.govuk-app-story-card[hidden] {
+  display: none;
+}
+
+.govuk-app-story-card:is([data-background="white"], [data-background="grey"], [data-background="yellow"]) {
+  --text: var(--app-story-text-dark);
+}
+
+.govuk-app-story-card[data-background="white"] { --background: var(--app-story-white); }
+.govuk-app-story-card[data-background="grey"] { --background: var(--app-story-grey); }
+.govuk-app-story-card[data-background="yellow"] { --background: var(--app-story-yellow); }
+.govuk-app-story-card[data-background="navy"] { --background: var(--app-story-navy); }
+.govuk-app-story-card[data-background="green"] { --background: var(--app-story-green); }
+.govuk-app-story-card[data-background="black"] { --background: var(--app-story-black); }
+
+.govuk-app-story-card__link {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-medium);
+  padding: var(--app-space-medium);
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Room for the close button beside the title. */
+.govuk-app-story-card__link[data-dismissible] {
+  padding-inline-end: calc(var(--app-space-medium) + var(--app-space-large));
+}
+
+/* Inside the card's corners. */
+.govuk-app-story-card__link:focus-visible {
+  outline-offset: calc(-1 * var(--app-focus-width));
+}
+
+.govuk-app-story-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--app-space-small);
+  min-width: 0;
+}
+
+.govuk-app-story-card__title {
+  font-size: var(--app-font-title-2-size);
+  font-weight: var(--app-font-title-2-weight);
+  --leading: var(--app-font-title-2-leading);
+}
+
+.govuk-app-story-card__body {
+  font-size: var(--app-font-body-size);
+  --leading: var(--app-font-body-leading);
+}
+
+.govuk-app-story-card__arrow {
+  font-family: "Material Symbols Rounded";
+  font-size: 24px;
+}
+
+.govuk-app-story-card__image {
+  display: flex;
+  flex-shrink: 0;
+  max-width: 40%;
+}
+
+/* A close button, its xmark in a 24pt box at the top right, as a banner's. */
+.govuk-app-story-card__dismiss {
+  position: absolute;
+  top: var(--app-space-medium);
+  right: var(--app-space-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-space-large);
+  height: var(--app-space-large);
+  border: 0;
+  cursor: pointer;
+}
+
+.govuk-app-story-card__dismiss:focus-visible {
+  outline-offset: 2px;
+}
+
+.govuk-app-story-card__dismiss-icon {
+  font-family: "Material Symbols Rounded";
+  font-size: 24px;
+}

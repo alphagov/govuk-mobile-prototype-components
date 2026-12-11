@@ -1,0 +1,31 @@
+<!-- A story: screens shown one at a time over the whole screen, with a bar
+     at the top of a segment for each, a back button, a pause button if it
+     moves on by itself, and a close button. The screens are its
+     <govuk-app-story-screen> elements; one with slot="behind" is the screen
+     it opens over. story.js moves between them. -->
+<template>
+  <div class="govuk-app-story">
+    <div class="govuk-app-story__behind" data-if="behind" data-slot="behind" data-attr="inert: open"></div>
+    <div class="govuk-app-story__body" role="dialog" aria-modal="true" tabindex="-1" data-attr="aria-label: label, data-open: open, data-present: presenting, data-autoplay: autoplay">
+      <div class="govuk-app-story__bar">
+        <ol class="govuk-app-story__progress" aria-hidden="true" data-slot="segments"></ol>
+        <div class="govuk-app-story__controls">
+          <button class="govuk-app-story__control govuk-app-story__back" type="button" data-works name="story" value="back" aria-label="Back">
+            <span class="govuk-app-story__icon govuk-app-icon" aria-hidden="true">arrow_back_ios_new</span>
+          </button>
+          <button class="govuk-app-story__control govuk-app-story__pause" type="button" data-works name="story" value="pause" aria-label="Pause" data-if="autoplay">
+            <span class="govuk-app-story__icon govuk-app-icon" aria-hidden="true">pause</span>
+          </button>
+          <a class="govuk-app-story__control" aria-label="Close" data-if="link" data-attr="href: closeHref">
+            <span class="govuk-app-story__icon govuk-app-icon" aria-hidden="true">close</span>
+          </a>
+          <button class="govuk-app-story__control" type="button" data-works name="story" value="close" aria-label="Close" data-if="button">
+            <span class="govuk-app-story__icon govuk-app-icon" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="govuk-app-story__screens" data-slot="screens"></div>
+      <p class="govuk-app-story__position" aria-live="polite" data-text="position"></p>
+    </div>
+  </div>
+</template>

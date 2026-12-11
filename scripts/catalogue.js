@@ -44,6 +44,7 @@ const groups = {
   'Inputs and controls': ['text-field', 'search-field', 'search-box', 'toggle', 'segmented-control'],
   'Facts and statuses': ['status', 'count', 'labelled-icon', 'number-plate', 'address', 'banner'],
   'Home': ['home-header', 'crown'],
+  'Stories': ['story', 'story-card'],
   'Chat': ['chat-question', 'chat-answer', 'chat-loading', 'chat-input', 'chat-example-questions']
 }
 
