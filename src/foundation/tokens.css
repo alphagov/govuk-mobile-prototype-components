@@ -103,6 +103,19 @@ govuk-app {
   --app-shadow-button-black: #1a1a1a;                         /* strokes.linkAccountButton */
   --app-shadow-button-black-pressed: #000000;                 /* strokes.linkAccountButtonHighlight */
 
+  /* Stories, proposed: a screen's background, from GOV.UK's brand colours,
+     the same in light and dark, as the green screen is. The story picks
+     light or dark text, links and buttons for each, so they stay readable */
+  --app-story-white: #ffffff;                                 /* GOV.UK white */
+  --app-story-grey: #f3f2f1;                                  /* GOV.UK light grey */
+  --app-story-yellow: #ffdd00;                                /* GOV.UK yellow, GovKit's primaryYellow */
+  --app-story-blue: #1d70b8;                                  /* GOV.UK blue, GovKit's primaryBlue */
+  --app-story-navy: #0f385c;                                  /* GovKit's blueShade50, fills.surfaceChatQuestion */
+  --app-story-green: var(--app-surface-green);                /* the app's green screens' */
+  --app-story-black: #0b0c0c;                                 /* GOV.UK black */
+  --app-story-text-dark: #0b0c0c;                             /* GOV.UK black: text on the light backgrounds */
+  --app-story-text-light: #ffffff;                            /* text on the dark backgrounds */
+
   /* The home screen's header and its search field */
   --app-surface-home-header: light-dark(#1d70b8, #0a2740);   /* fills.surfaceHomeHeaderBackground */
   --app-text-header: #ffffff;                                 /* text.header */
