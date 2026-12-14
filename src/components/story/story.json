@@ -1,0 +1,152 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "name": "Story",
+  "element": "govuk-app-story",
+  "purpose": "Takes over the whole screen to tell the user something in a few short, bold screens they tap through, one at a time, as Spotify Wrapped does, such as what changes when they turn 16. A bar at the top shows how far through they are. It can move on by itself, and the user can go back, pause or close it.",
+  "proposed": {
+    "design": "a brief for editorial, full-screen stories, and Figma Make mocks of one for turning 16, which are only a guide: their type, buttons and progress bar aren't the app's"
+  },
+  "origin": {
+    "kind": "govuk",
+    "notes": "Nothing in the app does this yet. It's presented as the app presents a full-screen cover, such as adding a driver and vehicles account, and its coloured screens follow that journey's green screen: the colour is the same in light and dark, and its text and buttons are chosen to be readable on it. Its bar's buttons are circles of the screen's text colour, as nothing of the app's is drawn on these colours."
+  },
+  "inputs": {
+    "attributes": {
+      "label": {
+        "type": "string",
+        "description": "Its name for screen readers, such as Turning 16."
+      },
+      "open": {
+        "type": "boolean",
+        "default": false,
+        "description": "Shows it already open, as on a page of its own, or to show one of its screens in a screenshot."
+      },
+      "present": {
+        "type": "boolean",
+        "default": false,
+        "description": "Brings it up from the bottom when the page loads, over the screen with slot=\"behind\", such as Home the first time the app opens."
+      },
+      "once": {
+        "type": "boolean",
+        "default": false,
+        "description": "With present, brings it up only the first time the page loads in this browser session, remembered by the story's id, which it needs. Each research participant, in a new tab or browser, sees it come up again."
+      },
+      "autoplay": {
+        "type": "boolean",
+        "default": false,
+        "description": "Moves on to the next screen by itself once the current one's segment of the bar fills, and draws a pause button. Without it, the user moves on themselves. It never moves on by itself for a user who has asked their device to reduce motion."
+      },
+      "duration": {
+        "type": "string",
+        "default": "8",
+        "description": "With autoplay, how many seconds each screen shows before it moves on, such as 6. A screen can have its own."
+      },
+      "current": {
+        "type": "string",
+        "default": "1",
+        "description": "The screen it starts on, counting from 1. Opened from a link or a card, it starts from the first."
+      },
+      "close-href": {
+        "type": "string",
+        "description": "Makes its close button a link to this page, for a story on a page of its own. Without it, closing takes it down off the screen behind."
+      }
+    },
+    "content": "Its screens, <govuk-app-story-screen> elements, in order. Optionally, the screen it opens over, a <govuk-app-screen> with slot=\"behind\", such as Home with a story card that opens it again.",
+    "contains": {
+      "elements": ["govuk-app-story-screen"],
+      "slots": {
+        "behind": ["govuk-app-screen"]
+      }
+    },
+    "parts": {
+      "govuk-app-story-screen": {
+        "description": "One screen of the story: anything from the library, at its top, middle or bottom, on one of GOV.UK's colours, with buttons with slot=\"footer\" pinned below. A button inside it with name=\"story\" moves the story by its value: next, back, restart or close.",
+        "attributes": {
+          "background": {
+            "type": "enum",
+            "values": ["page", "white", "grey", "yellow", "blue", "navy", "green", "black"],
+            "default": "page",
+            "description": "Its colour. page is the app's own, light or dark. The others are GOV.UK's colours, the same in light and dark, with black or white text to match, and links and buttons readable on them: on green the main button is black, as on the app's green screens. To use a colour of the prototype's own, set --govuk-app-story-background and --govuk-app-story-text in its style, as well as the background nearest to it, for its links and buttons: then whether they're readable is up to the prototype."
+          },
+          "align": {
+            "type": "enum",
+            "values": ["start", "center", "end"],
+            "default": "start",
+            "description": "Where its content sits in the room it has: start at the top, below the bar, center in the middle, and end at the bottom, above its footer."
+          },
+          "duration": {
+            "type": "string",
+            "description": "How many seconds this screen shows before the story moves on, in place of the story's duration, such as 12 for one with more to read."
+          },
+          "label": {
+            "type": "string",
+            "description": "The screen's name for screen readers. Leave it off if it has a heading."
+          }
+        },
+        "contains": {
+          "elements": "any",
+          "slots": {
+            "footer": ["govuk-app-button-stack"]
+          }
+        }
+      }
+    }
+  },
+  "outputs": {
+    "events": [
+      {
+        "name": "click",
+        "description": "From its back, pause and close buttons, each named story, with the value back, pause or close, and from the buttons inside its screens. Tapping a screen anywhere else moves it on, or back, on its left third."
+      }
+    ]
+  },
+  "rules": [
+    "Keep it short: five or six screens, each one idea, with a heading and a line or two. It's read at a glance, not studied.",
+    "Give the first screen a button to start, such as Show me what's new, and the last a way out, such as Done, with close, or to see it again, with restart.",
+    "With autoplay, give each screen long enough to read: 8 seconds for a heading and a line, more for a screen with more on it. Using anything on a screen pauses it.",
+    "Open it from a link to its id, such as a story card's href=\"#turning-16\", to bring it up over the screen behind.",
+    "Don't rely on colour to say anything: say it in the screen's words too.",
+    "Write each screen's content with the library's components: heading, text, grouped list, button stack. Its colours, and the type, are the story's to set."
+  ],
+  "avoid": [
+    { "when": "For one screen that takes over the app until it's finished, such as adding an account", "instead": "govuk-app-full-screen-cover" },
+    { "when": "For a task the user finishes or cancels before going back, such as agreeing to terms", "instead": "govuk-app-sheet" },
+    { "when": "For something the user must read, or act on, to carry on", "instead": "Put it in a screen of the journey itself, which doesn't move on by itself." },
+    { "when": "For a way in to a story from Home", "instead": "govuk-app-story-card" }
+  ],
+  "sources": {
+    "figma": [],
+    "ios": [
+      {
+        "repo": "govuk-once/govuk-mobile-ios-app",
+        "path": "Production/govuk_ios/Coordinators/DVLA/DrivingTopicWidgetCoordinator.swift",
+        "symbol": "startLinkAccount, modalPresentationStyle = .fullScreen, as it's presented",
+        "ref": "fc2b3b1d"
+      },
+      {
+        "repo": "govuk-once/govuk-mobile-ios-app",
+        "path": "Production/govuk_ios/Views/ServiceAccount/ServiceAccountConsentView.swift",
+        "symbol": "ServiceAccountConsentView, the green screen its coloured screens follow",
+        "ref": "fc2b3b1d"
+      }
+    ],
+    "android": []
+  },
+  "examples": [
+    {
+      "name": "A screen on blue, moving on by itself",
+      "frame": "screen",
+      "html": "<govuk-app-story open autoplay current=\"1\" label=\"Turning 16\">\n  <govuk-app-story-screen background=\"blue\" align=\"end\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">You’re turning 16 soon</govuk-app-heading>\n    <govuk-app-text>That means there are some new things you can do. Let’s take a look.</govuk-app-text>\n    <govuk-app-button-stack slot=\"footer\">\n      <govuk-app-button name=\"story\" value=\"next\">Show me what’s new</govuk-app-button>\n    </govuk-app-button-stack>\n  </govuk-app-story-screen>\n  <govuk-app-story-screen>\n    <govuk-app-heading level=\"1\" size=\"large-title\">What to expect</govuk-app-heading>\n  </govuk-app-story-screen>\n  <govuk-app-story-screen background=\"yellow\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">Your free bus pass</govuk-app-heading>\n  </govuk-app-story-screen>\n</govuk-app-story>"
+    },
+    {
+      "name": "A screen on yellow, part way through",
+      "frame": "screen",
+      "html": "<govuk-app-story open current=\"2\" label=\"Turning 16\">\n  <govuk-app-story-screen background=\"blue\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">You’re turning 16 soon</govuk-app-heading>\n  </govuk-app-story-screen>\n  <govuk-app-story-screen background=\"yellow\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">Your free bus pass</govuk-app-heading>\n    <govuk-app-text>Get around for less, with free local bus travel where you live.</govuk-app-text>\n    <govuk-app-text size=\"footnote\">Bus passes vary from area to area. <govuk-app-link href=\"#\">Check yours</govuk-app-link></govuk-app-text>\n    <govuk-app-button-stack slot=\"footer\">\n      <govuk-app-button name=\"story\" value=\"next\">See what else is new</govuk-app-button>\n    </govuk-app-button-stack>\n  </govuk-app-story-screen>\n  <govuk-app-story-screen background=\"navy\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">Ready for 16</govuk-app-heading>\n  </govuk-app-story-screen>\n</govuk-app-story>"
+    },
+    {
+      "name": "The last screen, on green, centred",
+      "frame": "screen",
+      "html": "<govuk-app-story open current=\"2\" label=\"Turning 16\">\n  <govuk-app-story-screen background=\"blue\">\n    <govuk-app-heading level=\"1\" size=\"large-title\">You’re turning 16 soon</govuk-app-heading>\n  </govuk-app-story-screen>\n  <govuk-app-story-screen background=\"green\" align=\"center\">\n    <govuk-app-heading level=\"1\" size=\"large-title\" align=\"center\">Ready for 16</govuk-app-heading>\n    <govuk-app-text align=\"center\">You’ve got the essentials. We’ll be here when you’re ready for the next step.</govuk-app-text>\n    <govuk-app-button-stack slot=\"footer\">\n      <govuk-app-button name=\"story\" value=\"close\">Done</govuk-app-button>\n      <govuk-app-button variant=\"grouped-secondary\" name=\"story\" value=\"restart\">See it again</govuk-app-button>\n    </govuk-app-button-stack>\n  </govuk-app-story-screen>\n</govuk-app-story>"
+    }
+  ]
+}

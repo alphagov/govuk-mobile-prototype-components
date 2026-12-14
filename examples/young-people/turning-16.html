@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Young people, turning 16: a story – GOV.UK app example</title>
+  <link rel="stylesheet" href="../example.css">
+  <script type="module" src="../../src/frame/frame.js"></script>
+  <script type="module" src="../example.js"></script>
+  <script type="module" src="../../src/components/screen/screen.js"></script>
+  <script type="module" src="../../src/components/home-header/home-header.js"></script>
+  <script type="module" src="../../src/components/search-field/search-field.js"></script>
+  <script type="module" src="../../src/components/grouped-list/grouped-list.js"></script>
+  <script type="module" src="../../src/components/heading/heading.js"></script>
+  <script type="module" src="../../src/components/text/text.js"></script>
+  <script type="module" src="../../src/components/button/button.js"></script>
+  <script type="module" src="../../src/components/button-stack/button-stack.js"></script>
+  <script type="module" src="../../src/components/crown/crown.js"></script>
+  <script type="module" src="../../src/components/tab-bar/tab-bar.js"></script>
+  <script type="module" src="../../src/components/story/story.js"></script>
+  <script type="module" src="../../src/components/story-card/story-card.js"></script>
+</head>
+<body>
+  <govuk-prototype-frame status-bar="light">
+    <a class="example-back" href="../">Back to examples</a>
+    <govuk-app highlight-actions>
+      <!-- The story comes up over Home the first time this page opens in a
+           browser session. After that, the card at the top of Home opens it
+           again. -->
+      <govuk-app-story id="turning-16" label="Turning 16" present once autoplay>
+        <govuk-app-screen slot="behind">
+          <govuk-app-home-header>
+            <govuk-app-search-field></govuk-app-search-field>
+          </govuk-app-home-header>
+
+          <govuk-app-story-card href="#turning-16" title="Turning 16: see what’s new" dismissible name="turning-16">A few things you can do now, in five quick screens.</govuk-app-story-card>
+
+          <govuk-app-grouped-list title="Topics" action="Edit" name="edit-topics">
+            <govuk-app-grouped-list-row type="topic" icon="school" name="topic" value="studying-training">Studying and training</govuk-app-grouped-list-row>
+            <govuk-app-grouped-list-row type="topic" icon="directions_car" href="../driving/index.html">Driving</govuk-app-grouped-list-row>
+            <govuk-app-grouped-list-row type="topic" icon="travel" name="topic" value="travel-abroad">Travel abroad</govuk-app-grouped-list-row>
+          </govuk-app-grouped-list>
+
+          <govuk-app-crown></govuk-app-crown>
+
+          <govuk-app-tab-bar>
+            <govuk-app-tab-bar-item icon="home" href="turning-16.html" selected>Home</govuk-app-tab-bar-item>
+            <govuk-app-tab-bar-item icon="chat_bubble" href="../chat/index.html">Chat</govuk-app-tab-bar-item>
+            <govuk-app-tab-bar-item icon="settings" href="../settings/index.html">Settings</govuk-app-tab-bar-item>
+          </govuk-app-tab-bar>
+        </govuk-app-screen>
+
+        <govuk-app-story-screen background="blue" align="end">
+          <govuk-app-text size="footnote" emphasis>A new chapter</govuk-app-text>
+          <govuk-app-heading level="1" size="large-title">You’re turning 16 soon</govuk-app-heading>
+          <govuk-app-text>That means there are some new things you can do. Let’s take a look.</govuk-app-text>
+          <govuk-app-button-stack slot="footer">
+            <govuk-app-button name="story" value="next">Show me what’s new</govuk-app-button>
+          </govuk-app-button-stack>
+        </govuk-app-story-screen>
+
+        <govuk-app-story-screen background="white">
+          <govuk-app-text size="footnote" emphasis>First things first</govuk-app-text>
+          <govuk-app-heading level="1" size="large-title">What to expect</govuk-app-heading>
+          <govuk-app-text>We’ll take you through the useful stuff, one screen at a time.</govuk-app-text>
+          <govuk-app-text>Tap the right of the screen to go on, or the left to go back. Press and hold to pause.</govuk-app-text>
+          <govuk-app-button-stack slot="footer">
+            <govuk-app-button name="story" value="next">Got it, let’s go</govuk-app-button>
+          </govuk-app-button-stack>
+        </govuk-app-story-screen>
+
+        <govuk-app-story-screen background="yellow">
+          <govuk-app-text size="footnote" emphasis>A little something for you</govuk-app-text>
+          <govuk-app-heading level="1" size="large-title">Your free bus pass</govuk-app-heading>
+          <govuk-app-text>Get around for less, with free local bus travel where you live.</govuk-app-text>
+          <govuk-app-text size="footnote">Bus passes and who can get one vary from area to area.</govuk-app-text>
+          <govuk-app-button-stack slot="footer">
+            <govuk-app-button variant="secondary" name="wallet">Add pass to wallet</govuk-app-button>
+            <govuk-app-button name="story" value="next">See what else is new</govuk-app-button>
+          </govuk-app-button-stack>
+        </govuk-app-story-screen>
+
+        <govuk-app-story-screen background="grey" duration="12">
+          <govuk-app-text size="footnote" emphasis>There’s more</govuk-app-text>
+          <govuk-app-heading level="1" size="large-title">Your 16 checklist</govuk-app-heading>
+          <govuk-app-text>A few more things you might be able to do now.</govuk-app-text>
+          <govuk-app-grouped-list>
+            <govuk-app-grouped-list-row type="link" href="https://www.gov.uk/apply-first-provisional-driving-licence" description="Get ready to learn to drive">Apply for a provisional licence</govuk-app-grouped-list-row>
+            <govuk-app-grouped-list-row type="link" href="https://www.gov.uk/lost-national-insurance-number" description="Keep it safe and easy to find">Find your National Insurance number</govuk-app-grouped-list-row>
+            <govuk-app-grouped-list-row type="link" href="https://www.gov.uk/apply-first-adult-passport" description="For your next trip abroad">Apply for an adult passport</govuk-app-grouped-list-row>
+          </govuk-app-grouped-list>
+          <govuk-app-button-stack slot="footer">
+            <govuk-app-button name="story" value="next">Finish</govuk-app-button>
+          </govuk-app-button-stack>
+        </govuk-app-story-screen>
+
+        <govuk-app-story-screen background="navy" align="center">
+          <govuk-app-text size="footnote" emphasis align="center">You’re all caught up</govuk-app-text>
+          <govuk-app-heading level="1" size="large-title" align="center">Ready for 16</govuk-app-heading>
+          <govuk-app-text align="center">You’ve got the essentials. We’ll be here when you’re ready for the next step.</govuk-app-text>
+          <govuk-app-button-stack slot="footer">
+            <govuk-app-button name="story" value="close">Done</govuk-app-button>
+            <govuk-app-button variant="grouped-secondary" name="story" value="restart">See it again</govuk-app-button>
+          </govuk-app-button-stack>
+        </govuk-app-story-screen>
+      </govuk-app-story>
+    </govuk-app>
+  </govuk-prototype-frame>
+  <script type="module">
+    // Adding the bus pass to the wallet: the button says it's done, and
+    // can't be pressed again. It changes the drawn button, not the element's
+    // attributes, so the button isn't drawn again with its old words.
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('button[name="wallet"]')
+      if (!button) return
+      button.textContent = 'Added to your wallet'
+      button.disabled = true
+    })
+  </script>
+</body>
+</html>

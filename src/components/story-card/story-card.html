@@ -1,0 +1,19 @@
+<!-- Proposed: a card that opens a story, such as on Home: its title, what
+     was written between its tags, and an arrow, with anything with
+     slot="image" beside them, all one link, and a button to close it, if it
+     can be. -->
+<template>
+  <div class="govuk-app-story-card" data-attr="data-background: background">
+    <a class="govuk-app-story-card__link" data-attr="href: href, data-dismissible: dismissible">
+      <span class="govuk-app-story-card__text">
+        <h2 class="govuk-app-story-card__title govuk-app-text" data-tag="tag: h2 h3 h4" data-text="title"></h2>
+        <span class="govuk-app-story-card__body govuk-app-text" data-if="body" data-slot="body"></span>
+        <span class="govuk-app-story-card__arrow govuk-app-icon" aria-hidden="true">arrow_forward</span>
+      </span>
+      <span class="govuk-app-story-card__image" data-if="image" data-slot="image"></span>
+    </a>
+    <button class="govuk-app-story-card__dismiss" type="button" data-works name="dismiss" aria-label="Dismiss" data-if="dismissible" data-attr="value: name">
+      <span class="govuk-app-story-card__dismiss-icon govuk-app-icon" aria-hidden="true">close</span>
+    </button>
+  </div>
+</template>

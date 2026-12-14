@@ -41,7 +41,8 @@
   "avoid": [
     { "when": "For a list of links", "instead": "govuk-app-grouped-list-row type=\"link\"" },
     { "when": "For a link within a line of text", "instead": "govuk-app-link" },
-    { "when": "For a screen in the app, among others", "instead": "govuk-app-grouped-list-row type=\"navigation\"" }
+    { "when": "For a screen in the app, among others", "instead": "govuk-app-grouped-list-row type=\"navigation\"" },
+    { "when": "To open a story, on a card of its colour at the top of Home", "instead": "govuk-app-story-card" }
   ],
   "sources": {
     "figma": [],

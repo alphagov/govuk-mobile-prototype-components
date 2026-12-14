@@ -1,0 +1,99 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "name": "Story card",
+  "element": "govuk-app-story-card",
+  "purpose": "A way in to a story, on a coloured card at the top of Home, such as Turning 16: see what’s new, so the user can open it again, or for the first time if it didn’t come up by itself. The whole card is one link, and it can be closed.",
+  "proposed": {
+    "design": "a brief for editorial, full-screen stories, with a way back in to one from Home, which has no design yet"
+  },
+  "origin": {
+    "kind": "govuk",
+    "notes": "Nothing in the app does this yet. It's shaped like the app's banner, EmergencyBannerWidgetView, which is where Home puts something to see now, and its link card: 16pt in from every side, with 10pt corners, its title in Title 2, bold, and its text in Body. Its colours are a story screen's, so it can match the story it opens."
+  },
+  "inputs": {
+    "attributes": {
+      "href": {
+        "type": "string",
+        "required": true,
+        "description": "The story it opens: its id, after a #, such as #turning-16, to bring up a story on the same page, or the address of a page with a story on it."
+      },
+      "title": {
+        "type": "string",
+        "required": true,
+        "description": "Its title, in bold, such as Turning 16: see what’s new."
+      },
+      "level": {
+        "type": "enum",
+        "values": ["2", "3", "4"],
+        "default": "2",
+        "description": "The title's place in the screen's outline. Drawn as h2 to h4."
+      },
+      "background": {
+        "type": "enum",
+        "values": ["white", "grey", "yellow", "blue", "navy", "green", "black"],
+        "default": "blue",
+        "description": "Its colour, one of a story screen's, with black or white text to match. Give it the colour of the story's first screen."
+      },
+      "dismissible": {
+        "type": "boolean",
+        "default": false,
+        "description": "Shows a button to close it, which hides it."
+      },
+      "name": {
+        "type": "string",
+        "description": "Tells the card apart when it's closed: its close button's value."
+      }
+    },
+    "content": "What it says below its title, a sentence. Optionally, a picture beside it, such as an <img>, with slot=\"image\".",
+    "contains": {
+      "text": true,
+      "slots": {
+        "image": "any"
+      }
+    }
+  },
+  "outputs": {
+    "events": [
+      {
+        "name": "click",
+        "description": "From the link it draws, which opens its story, or goes to its page. From its close button, named dismiss, with the card's name as its value, when it's closed; the card hides itself."
+      }
+    ]
+  },
+  "rules": [
+    "Put it at the top of Home, below the header, where the app puts its banners, and only one at a time.",
+    "Say what's in the story in its title, and why it's for the user now, such as Turning 16: see what’s new.",
+    "Let it be closed: it's something to see, not something the user must do.",
+    "Give it the colour of the story's first screen, so opening it feels like going into the card."
+  ],
+  "avoid": [
+    { "when": "For an alert or a warning, such as an emergency", "instead": "govuk-app-banner" },
+    { "when": "For a link to a page or service, such as the user's council", "instead": "govuk-app-link-card" },
+    { "when": "For a screen in the app, among others", "instead": "govuk-app-grouped-list-row type=\"navigation\"" },
+    { "when": "For the story itself: a few short screens the user taps through", "instead": "govuk-app-story" }
+  ],
+  "sources": {
+    "figma": [],
+    "ios": [
+      {
+        "repo": "govuk-once/govuk-mobile-ios-app",
+        "path": "Production/govuk_ios/Views/ServiceAccount/ServiceAccountConsentView.swift",
+        "symbol": "ServiceAccountConsentView, the green screen its colours follow",
+        "ref": "fc2b3b1d"
+      }
+    ],
+    "android": []
+  },
+  "examples": [
+    {
+      "name": "On blue",
+      "frame": "page",
+      "html": "<govuk-app-story-card href=\"#turning-16\" title=\"Turning 16: see what’s new\">A few things you can do now, in five quick screens.</govuk-app-story-card>"
+    },
+    {
+      "name": "On yellow, that can be closed",
+      "frame": "page",
+      "html": "<govuk-app-story-card href=\"#turning-16\" title=\"Turning 16: see what’s new\" background=\"yellow\" dismissible name=\"turning-16\">A few things you can do now, in five quick screens.</govuk-app-story-card>"
+    }
+  ]
+}

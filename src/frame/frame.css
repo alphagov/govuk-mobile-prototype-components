@@ -200,6 +200,24 @@ govuk-prototype-frame {
   color: #ffffff;
 }
 
+/* Over an open story (story.js), white over a dark screen and black over a
+   light one, whatever the page's own status bar. */
+.govuk-prototype-frame__phone:has(govuk-app-story[data-status-bar="light"]) .govuk-prototype-frame__status-bar {
+  color: #ffffff;
+}
+
+.govuk-prototype-frame__phone:has(govuk-app-story[data-status-bar="light"]) .govuk-prototype-frame__home-indicator {
+  background: #ffffff;
+}
+
+.govuk-prototype-frame__phone:has(govuk-app-story[data-status-bar="dark"]) .govuk-prototype-frame__status-bar {
+  color: #000000;
+}
+
+.govuk-prototype-frame__phone:has(govuk-app-story[data-status-bar="dark"]) .govuk-prototype-frame__home-indicator {
+  background: #000000;
+}
+
 /* No phone: the app fills the window, as on a phone, where the phone's own
    status bar and home indicator are the ones over it. */
 .govuk-prototype-frame--bare {

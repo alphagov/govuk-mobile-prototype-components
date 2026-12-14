@@ -1,0 +1,9 @@
+<!-- One screen of a story: what was written between its tags, set at the
+     top, middle or bottom, and anything with slot="footer", such as a button
+     stack, pinned below it. -->
+<template>
+  <section class="govuk-app-story-screen" tabindex="-1" data-attr="data-background: background, data-align: align, aria-label: label">
+    <div class="govuk-app-story-screen__content" data-slot="body"></div>
+    <div class="govuk-app-story-screen__footer" data-if="footer" data-slot="footer"></div>
+  </section>
+</template>
