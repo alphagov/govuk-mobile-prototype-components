@@ -96,6 +96,10 @@ document.addEventListener('click', event => {
 
 What each component takes, its attributes and content, is on its [page](/components/), and in its definition file, `src/components/<name>/<name>.json`.
 
+**A few components send events of their own**, when they change something by themselves, such as `govuk-app-story-close` when a story has closed, or `govuk-app-banner-dismiss` when a banner is closed. Each component’s page lists its events under Outputs.
+
+**A story needs a second script on a page like this.** Load `story-standalone.js` as well as `story.js`, from the same folder, so a link to a story’s id opens it, and `once` works.
+
 ## Show what works
 
 A prototype only works where you’ve made it work. Add `highlight-actions` to the root, and a tap that goes nowhere rings everything that works for a moment, so whoever is trying the prototype can find it:

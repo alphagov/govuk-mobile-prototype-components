@@ -4,6 +4,10 @@ The yellow `warning` comes from the future driving designs, not the app, which w
 
 The designs’ icon is a steering wheel with a warning sign, which Material Symbols doesn’t have; `warning` is the closest.
 
+## Closing it
+
+Pressing its close button hides it, and adds `dismissed` to it. It sends `govuk-app-banner-dismiss`, with its `name` as the event’s `detail.name`, as well as the button’s own click. A page that keeps the journey, such as a prototype drawn from a schema, listens for it and draws the banner again with `dismissed`, so it stays closed. Give one that can be closed a `name`, to tell it apart.
+
 ## Known differences from the app
 
 - Closing a banner hides it straight away: the app’s fades out.

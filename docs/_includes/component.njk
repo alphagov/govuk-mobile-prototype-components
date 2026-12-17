@@ -8,9 +8,13 @@
   {{ super() }}
   <link rel="stylesheet" href="/assets/docs.css">
   {#- Every component, not only this one, since examples put them together:
-      a screen holds a navigation bar and buttons. -#}
+      a screen holds a navigation bar and buttons. With each one's stand-alone
+      script too, as the docs have no app around them to keep the journey. -#}
   {%- for each in components %}
   <script type="module" src="/src/components/{{ each.slug }}/{{ each.slug }}.js"></script>
+  {%- if each.standalone %}
+  <script type="module" src="/src/components/{{ each.slug }}/{{ each.standalone.script }}"></script>
+  {%- endif %}
   {%- endfor %}
   <script type="module" src="/assets/docs.js"></script>
 {% endblock %}

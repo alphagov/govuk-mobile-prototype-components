@@ -7,9 +7,11 @@
  *
  * Light DOM, no shadow DOM: the component's stylesheet styles what it draws,
  * and the element itself is `display: contents`, set here for every element,
- * so it takes no part in layout. Components send no events of their own: they
- * draw the browser's own controls, whose events (click, input, change) bubble
- * as usual.
+ * so it takes no part in layout. Components draw the browser's own controls,
+ * whose events (click, input, change) bubble as usual. One that changes
+ * something a page would need to draw it again, such as the screen a story is
+ * on, reflects it in an attribute and sends an event of its own, named
+ * govuk-app-NAME-WHAT (AGENTS.md).
  *
  * A template is plain HTML inside <template>, with attributes that say how
  * it is filled in. Each names one value of the data the component prepares:
@@ -142,6 +144,12 @@ function load(url) {
  *   prepare     turns that data into what the template is filled in from:
  *               defaults, and anything worked out from more than one value.
  *               It's given the element too, for idFor
+ *   update      for attributes the component changes itself, such as a
+ *               story's current screen: a function for each, by its name,
+ *               given the element and the attribute's new value, which moves
+ *               what's drawn to match, rather than drawing it again. Drawing
+ *               again would restart its animations and lose focus. Each must
+ *               be in attributes too, which the first drawing reads
  *   fonts       fonts it uses, such as materialSymbols, added to the page
  *               but not waited for: a font this size can take a moment, and
  *               the component would be drawn as bare text until then. Give
@@ -152,7 +160,7 @@ function load(url) {
  * The element is defined once its template and styles have loaded, so it is
  * never drawn unstyled.
  */
-export async function defineComponent({ name, template, styles, attributes = [], prepare = data => data, fonts = [] }) {
+export async function defineComponent({ name, template, styles, attributes = [], prepare = data => data, update = {}, fonts = [] }) {
   const tag = `govuk-app-${name}`
   // A page can load the same script twice, by two URLs that name it
   // differently, and each defines its element. Checking first saves loading
@@ -177,8 +185,13 @@ export async function defineComponent({ name, template, styles, attributes = [],
       this.#draw()
     }
 
-    attributeChangedCallback() {
-      if (this.#content !== null) this.#draw()
+    attributeChangedCallback(attribute, before, value) {
+      if (this.#content === null) return
+      if (Object.hasOwn(update, attribute)) {
+        if (value !== before) update[attribute](this, value)
+      } else {
+        this.#draw()
+      }
     }
 
     #draw() {

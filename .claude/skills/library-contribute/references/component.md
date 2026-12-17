@@ -22,7 +22,7 @@ Work down it. Each line is a rule from `AGENTS.md`, the schema or `docs/get-star
 
 - [ ] Defined with `defineComponent` from `../../foundation/component.js`, drawn from its `<template>`. Light DOM, vanilla JS, no imports from npm.
 - [ ] `attributes` in `defineComponent` are exactly those in the definition's `inputs.attributes` (and each part's). The build checks.
-- [ ] Anything pressable is a real `<a href>`, `<button>` or form field. No events of its own: no `CustomEvent`. A button the component acts on itself carries `data-works`.
+- [ ] Anything pressable is a real `<a href>`, `<button>` or form field. It owns how it feels to use, never the app's state: anything it changes that a page would need to draw it again is reflected in an attribute and announced with a `govuk-app-<component>-<what>` event, as AGENTS.md says, with the story as the example. A button the component acts on itself carries `data-works`.
 - [ ] Icons: Material Symbols, never SF Symbols. Load the font with `fonts: [materialSymbols]` in `defineComponent`, and give each icon element the class `govuk-app-icon` as well as its own.
 
 **Styles**

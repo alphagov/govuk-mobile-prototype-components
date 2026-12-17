@@ -73,8 +73,27 @@
         }
       }
     },
+    "standalone": {
+      "description": "Only for a component with behaviour that makes sense only on a page with no app around it to keep the journey, such as a hand-written prototype: the script that does it, which such a page imports as well as the component's. A page that keeps the journey itself, such as a prototype drawn from a schema, never loads it, so nothing here is one of the component's inputs.",
+      "type": "object",
+      "required": ["script", "description", "attributes"],
+      "additionalProperties": false,
+      "properties": {
+        "script": {
+          "description": "The script's file, in the component's folder, such as story-standalone.js.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*\\.js$"
+        },
+        "description": {
+          "description": "What it does, including anything that isn't an attribute, such as opening the component from a link to its id.",
+          "type": "string",
+          "minLength": 1
+        },
+        "attributes": { "$ref": "#/$defs/attributes" }
+      }
+    },
     "outputs": {
-      "description": "What it tells the page. Components send no events of their own; these are the browser's events, from the controls it draws.",
+      "description": "What it tells the page: the browser's events, from the controls it draws, and its own, named govuk-app-NAME-WHAT, for a change to something the page would need to draw it again.",
       "type": "object",
       "required": ["events"],
       "additionalProperties": false,
@@ -87,7 +106,12 @@
             "additionalProperties": false,
             "properties": {
               "name": { "type": "string", "minLength": 1 },
-              "description": { "type": "string", "minLength": 1 }
+              "description": { "type": "string", "minLength": 1 },
+              "reflects": {
+                "description": "For one of its own events, the attribute it reflects the change in, so drawing it again from its attributes puts it back where it was.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
             }
           }
         }

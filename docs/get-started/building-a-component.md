@@ -83,6 +83,16 @@ These are the same as in the app prototyping system’s kit (`exploration-2/kit`
 
 A button the component acts on itself, such as a segmented control’s segment, carries `data-works`, so a root with [`highlight-actions`](/get-started/build-in-html/#show-what-works) rings it among what works. Any other button is rung only if the page says it works.
 
+## What it changes by itself
+
+A component owns how it feels to use: animation, focus, scrolling, pressing, the keyboard and reduced motion. It never keeps the app’s state to itself. If it changes something a page would need to draw it again, such as the screen a story is on, or a banner being closed, it:
+
+- reflects it in an attribute, such as the story’s `current`, so drawing it again from its attributes puts it back where it was
+- moves there when that attribute is set from outside, without being drawn again, with an `update` for the attribute in `defineComponent`
+- sends an event from its element, `govuk-app-<name>-<what>`, such as `govuk-app-story-move`, however it changed, listed in its definition’s `outputs.events` with the attribute it `reflects`
+
+Anything only a page with no app around it needs, such as opening a story from a link to its id, goes in a script of its own, named in the definition’s `standalone`. The [story](/components/story/) does all of this.
+
 `src/foundation/` holds what every component relies on: `tokens.css` (the app’s colours, type, spacing and sizes, each naming where it comes from), `base.css` (the `<govuk-app>` root) and `component.js`.
 
 ## Building one

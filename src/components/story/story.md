@@ -28,7 +28,14 @@ With `autoplay`, each screen’s segment of the bar fills over its duration, the
 
 ## Opening it over Home
 
-Put Home inside the story, with `slot="behind"`. With `present` and `once`, the story comes up over Home the first time the page opens in a browser session, and closing it shows Home. A link to the story’s id, such as a [story card](/components/story-card/)’s, opens it again:
+Put Home inside the story, with `slot="behind"`. With `present`, the story comes up over Home as the page opens, and closing it shows Home. Adding `open` brings it up again.
+
+On a page of its own, such as a hand-written prototype, load `story-standalone.js` as well as `story.js`. With it, a link to the story’s id, such as a [story card](/components/story-card/)’s, opens it from its first screen, and `once` brings it up only the first time the page opens in a browser session:
+
+```html
+<script type="module" src="components/story/story.js"></script>
+<script type="module" src="components/story/story-standalone.js"></script>
+```
 
 ```html
 <govuk-app-story id="turning-16" label="Turning 16" present once autoplay>
@@ -42,6 +49,15 @@ Put Home inside the story, with `slot="behind"`. With `present` and `once`, the 
 ```
 
 To show it again in a new research session, open the page in a new tab or a private window.
+
+## Keeping its place
+
+Whether it’s open, and the screen it’s on, are the prototype’s to know, so the story keeps them in its attributes and says when they change:
+
+- `current` is the screen it’s on, counting from 1. It changes as the story moves, and sends `govuk-app-story-move`, with `detail.current`. Setting it moves the story there.
+- `open` is there while it’s open. It’s added as the story opens, which sends `govuk-app-story-open`, and taken away once it has finished closing, which sends `govuk-app-story-close`. Adding it opens the story on the screen it’s on; taking it away closes it, as its close button does.
+
+Each event is sent however the change was made: a tap, a button, a key, moving on by itself, or the attribute. A page that keeps the journey, such as a prototype drawn from a schema, listens for them, and draws the story again with `current` and `open`, so it stays where it was. Setting either attribute moves the story within what it has drawn, so its timer and focus carry on.
 
 ## Colours of your own
 

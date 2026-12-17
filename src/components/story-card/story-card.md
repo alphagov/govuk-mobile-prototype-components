@@ -4,7 +4,11 @@ A brief for editorial, full-screen stories, which asks for a way back in to a st
 
 ## Opening a story
 
-Give it the story’s id, after a `#`, to open a story on the same page over Home. Or give it the address of a page with a story on it. See [Story](/components/story/#opening-it-over-home).
+Give it the story’s id, after a `#`, to open a story on the same page over Home, with `story-standalone.js` loaded. Or give it the address of a page with a story on it. See [Story](/components/story/#opening-it-over-home).
+
+## Closing it
+
+Pressing its close button hides it, and adds `dismissed` to it. It sends `govuk-app-story-card-dismiss`, with its `name` as the event’s `detail.name`, as well as the button’s own click. A page that keeps the journey, such as a prototype drawn from a schema, listens for it and draws the card again with `dismissed`, so it stays closed. Give one that can be closed a `name`, to tell it apart.
 
 ## Known differences from the designs
 

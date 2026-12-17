@@ -14,20 +14,34 @@ function prepare(data) {
 }
 
 /**
- * Pressing a banner's close button hides it, as the app's does. The page can
- * listen for the click too, by the button's name, dismiss, and its value,
- * the banner's name.
+ * Pressing a banner's close button hides it, as the app's does. Whether it's
+ * closed is the app's to know, so a banner drawn again stays closed: it's
+ * reflected in dismissed, and announced with govuk-app-banner-dismiss, with
+ * the banner's name (AGENTS.md). The button's own click, named dismiss with
+ * the banner's name as its value, still bubbles too.
  */
 document.addEventListener('click', event => {
-  const banner = event.target.closest?.('.govuk-app-banner__dismiss')?.closest('govuk-app-banner')
-  if (banner) banner.hidden = true
+  event.target.closest?.('.govuk-app-banner__dismiss')?.closest('govuk-app-banner')?.setAttribute('dismissed', '')
 })
+
+/**
+ * Setting dismissed hides what the banner drew, as hidden on its element,
+ * which is display: contents, would hide nothing. Taking it away shows it.
+ */
+const update = {
+  dismissed(banner, value) {
+    banner.querySelector('.govuk-app-banner')?.toggleAttribute('hidden', value !== null)
+    if (value === null) return
+    banner.dispatchEvent(new CustomEvent('govuk-app-banner-dismiss', { bubbles: true, detail: { name: banner.getAttribute('name') } }))
+  },
+}
 
 await defineComponent({
   name: 'banner',
   template: new URL('./banner.html', import.meta.url),
   styles: new URL('./banner.css', import.meta.url),
   fonts: [materialSymbols],
-  attributes: ['type', 'title', 'level', 'dismissible', 'link', 'href', 'name', 'icon'],
+  attributes: ['type', 'title', 'level', 'dismissible', 'dismissed', 'link', 'href', 'name', 'icon'],
   prepare,
+  update,
 })
