@@ -85,11 +85,34 @@ eleventyComputed:
   <h3 class="govuk-heading-m">Content</h3>
   <p class="govuk-body">{{ (component.inputs.content | escape) if component.inputs.content else "None." }}</p>
 
+  {% if component.standalone %}
+  {#- Not inputs: a page that keeps the journey itself never loads it. -#}
+  <h3 class="govuk-heading-m" id="on-a-page-of-its-own">On a page of its own</h3>
+  <p class="govuk-body">On a page with no app around it to keep the journey, such as a hand-written prototype, load <code>{{ component.standalone.script }}</code> as well. {{ component.standalone.description | escape }}</p>
+  {% set rows = [] %}
+  {% for attribute, spec in component.standalone.attributes %}
+    {% set rows = (rows.push([
+      { html: "<code>" + (attribute | escape) + "</code>" },
+      { html: "<code>" + (spec.type | escape) + "</code>" },
+      { html: ("<code>" + (spec.default | string | escape) + "</code>") if spec.default !== undefined else "" },
+      { text: spec.description | escape }
+    ]), rows) %}
+  {% endfor %}
+  {% if rows | length %}
+  {{ govukTable({
+    caption: "Its attributes",
+    captionClasses: "govuk-table__caption--s",
+    head: [{ text: "Attribute" }, { text: "Type" }, { text: "Default" }, { text: "Description" }],
+    rows: rows
+  }) }}
+  {% endif %}
+  {% endif %}
+
   <h2 class="govuk-heading-l" id="outputs">Outputs</h2>
   {% if component.outputs.events | length %}
   <ul class="govuk-list govuk-list--bullet">
     {% for event in component.outputs.events %}
-    <li><code>{{ event.name | escape }}</code>: {{ event.description | escape }}</li>
+    <li><code>{{ event.name | escape }}</code>{% if event.reflects %}, reflected in <code>{{ event.reflects | escape }}</code>{% endif %}: {{ event.description | escape }}</li>
     {% endfor %}
   </ul>
   {% else %}

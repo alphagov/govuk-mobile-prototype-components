@@ -19,17 +19,12 @@
       "open": {
         "type": "boolean",
         "default": false,
-        "description": "Shows it already open, as on a page of its own, or to show one of its screens in a screenshot."
+        "description": "Whether it's open. Drawn with it, it shows already open, as on a page of its own, or to show one of its screens in a screenshot. The story keeps it up to date: it's added when the story opens, and taken away once it has finished closing. Adding it opens the story, on the screen it's on, and taking it away closes it, as its close button does."
       },
       "present": {
         "type": "boolean",
         "default": false,
-        "description": "Brings it up from the bottom when the page loads, over the screen with slot=\"behind\", such as Home the first time the app opens."
-      },
-      "once": {
-        "type": "boolean",
-        "default": false,
-        "description": "With present, brings it up only the first time the page loads in this browser session, remembered by the story's id, which it needs. Each research participant, in a new tab or browser, sees it come up again."
+        "description": "Brings it up from the bottom when it's first drawn, over the screen with slot=\"behind\", such as Home the first time the app opens. It adds open as it comes up."
       },
       "autoplay": {
         "type": "boolean",
@@ -44,7 +39,7 @@
       "current": {
         "type": "string",
         "default": "1",
-        "description": "The screen it starts on, counting from 1. Opened from a link or a card, it starts from the first."
+        "description": "The screen it's on, counting from 1. The story keeps it up to date as it moves, so drawing it again from its attributes puts it back on the same screen. Setting it moves the story to that screen, without drawing it again."
       },
       "close-href": {
         "type": "string",
@@ -92,8 +87,34 @@
       }
     }
   },
+  "standalone": {
+    "script": "story-standalone.js",
+    "description": "It opens a story from a link to its id, such as a story card's href=\"#turning-16\", from its first screen, and gives focus back to the link when it closes. With once, it brings a story up only the first time the page loads.",
+    "attributes": {
+      "once": {
+        "type": "boolean",
+        "default": false,
+        "description": "With present, brings it up only the first time the page loads in this browser session, remembered by the story's id, which it needs. Each research participant, in a new tab or browser, sees it come up again."
+      }
+    }
+  },
   "outputs": {
     "events": [
+      {
+        "name": "govuk-app-story-move",
+        "reflects": "current",
+        "description": "When the screen showing changes, however it changed: a tap, a button, an arrow key, moving on by itself, or current being set. Its detail's current is the screen it's on now, counting from 1."
+      },
+      {
+        "name": "govuk-app-story-open",
+        "reflects": "open",
+        "description": "As it opens, however it was opened: coming up with present, or open being added. It isn't sent for a story drawn already open."
+      },
+      {
+        "name": "govuk-app-story-close",
+        "reflects": "open",
+        "description": "Once it has finished closing, after going down off the page, however it was closed: its close button, a button named story with the value close, Escape, or open being taken away."
+      },
       {
         "name": "click",
         "description": "From its back, pause and close buttons, each named story, with the value back, pause or close, and from the buttons inside its screens. Tapping a screen anywhere else moves it on, or back, on its left third."
@@ -104,15 +125,28 @@
     "Keep it short: five or six screens, each one idea, with a heading and a line or two. It's read at a glance, not studied.",
     "Give the first screen a button to start, such as Show me what's new, and the last a way out, such as Done, with close, or to see it again, with restart.",
     "With autoplay, give each screen long enough to read: 8 seconds for a heading and a line, more for a screen with more on it. Using anything on a screen pauses it.",
-    "Open it from a link to its id, such as a story card's href=\"#turning-16\", to bring it up over the screen behind.",
+    "To open it over the screen behind, add open. On a page of its own, such as a hand-written prototype, load story-standalone.js too, and a link to its id, such as a story card's href=\"#turning-16\", opens it.",
+    "A page that keeps the journey itself listens for govuk-app-story-move, govuk-app-story-open and govuk-app-story-close, and draws the story again with current and open, so it stays where it was.",
     "Don't rely on colour to say anything: say it in the screen's words too.",
     "Write each screen's content with the library's components: heading, text, grouped list, button stack. Its colours, and the type, are the story's to set."
   ],
   "avoid": [
-    { "when": "For one screen that takes over the app until it's finished, such as adding an account", "instead": "govuk-app-full-screen-cover" },
-    { "when": "For a task the user finishes or cancels before going back, such as agreeing to terms", "instead": "govuk-app-sheet" },
-    { "when": "For something the user must read, or act on, to carry on", "instead": "Put it in a screen of the journey itself, which doesn't move on by itself." },
-    { "when": "For a way in to a story from Home", "instead": "govuk-app-story-card" }
+    {
+      "when": "For one screen that takes over the app until it's finished, such as adding an account",
+      "instead": "govuk-app-full-screen-cover"
+    },
+    {
+      "when": "For a task the user finishes or cancels before going back, such as agreeing to terms",
+      "instead": "govuk-app-sheet"
+    },
+    {
+      "when": "For something the user must read, or act on, to carry on",
+      "instead": "Put it in a screen of the journey itself, which doesn't move on by itself."
+    },
+    {
+      "when": "For a way in to a story from Home",
+      "instead": "govuk-app-story-card"
+    }
   ],
   "sources": {
     "figma": [],

@@ -114,6 +114,10 @@ export function buildCatalogue() {
       content: component.inputs.content,
       contains: component.inputs.contains,
       ...(component.inputs.parts && { parts: component.inputs.parts }),
+      events: component.outputs.events,
+      ...(component.standalone && {
+        standalone: { ...component.standalone, script: `src/components/${component.slug}/${component.standalone.script}` }
+      }),
       rules: component.rules,
       avoid: component.avoid.map(avoid => insteadOfComponent(avoid, owners)),
       examples: pickExamples(component),
@@ -231,7 +235,8 @@ function renderIndex({ about, patterns, templates, components }) {
     '',
     '- Write the components inside one `<govuk-app>`, with one `<govuk-app-screen>` in it for each screen. Put it in a `<govuk-prototype-frame>` (src/frame/frame.js) to show it on an iPhone.',
     '- Load each component’s script, given on its card: `<script type="module" src="src/components/button/button.js"></script>`.',
-    '- Components send no events of their own: their buttons, links and fields do, with the `name` and `value` given them. A page listens for clicks by name, and goes where the app would. Add `works` to a button the page acts on.',
+    '- Components’ buttons, links and fields send the browser’s events, with the `name` and `value` given them. A page listens for clicks by name, and goes where the app would. Add `works` to a button the page acts on.',
+    '- A component that changes something itself that the page would need to draw it again, such as the screen a story is on, sets an attribute to match and sends its own event, named `govuk-app-NAME-WHAT`. Its card lists them. A page that keeps the journey listens for them, and draws the component again with that attribute.',
     '- Use Material Symbols names for icons, such as `check` or `directions_car`.',
     '',
     `Every screen uses: ${everyScreen.map(slug => `[${components.find(component => component.slug === slug).name}](components/${slug}.md)`).join(', ')}.`,
@@ -305,6 +310,17 @@ function renderComponent(component, kind, link) {
   if (component.content) lines.push(`Content: ${component.content}`, '')
   for (const [element, part] of Object.entries(component.parts ?? {})) {
     lines.push(`Part \`<${element}>\`: ${part.description}`, '', ...describeAttributes(part.attributes))
+  }
+  if (component.events.length) {
+    lines.push('Events:', ...component.events.map(event =>
+      `- \`${event.name}\`${event.reflects ? ` (reflected in \`${event.reflects}\`)` : ''}: ${event.description}`), '')
+  }
+  if (component.standalone) {
+    lines.push(
+      `On a page with no app around it to keep the journey, such as a hand-written prototype, also load \`<script type="module" src="${component.standalone.script}"></script>\`. ${component.standalone.description}`,
+      '',
+      ...describeAttributes(component.standalone.attributes)
+    )
   }
   lines.push('Rules:', ...component.rules.map(rule => `- ${rule}`), '')
   lines.push('Avoid:', ...component.avoid.map(avoid => describeAvoid(avoid, link)), '')

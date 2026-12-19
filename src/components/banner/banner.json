@@ -30,6 +30,11 @@
         "default": false,
         "description": "Shows a button to close it, which hides it. The app's national emergencies can't be closed."
       },
+      "dismissed": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether it has been closed, which hides it. The banner adds it when its close button is pressed, so drawn again from its attributes, it stays closed. Adding it hides the banner, and taking it away shows it again."
+      },
       "link": {
         "type": "string",
         "description": "Text for a link below, such as More information."
@@ -40,7 +45,7 @@
       },
       "name": {
         "type": "string",
-        "description": "Tells the banner apart when it's closed: its close button's value."
+        "description": "Tells the banner apart when it's closed: its close button's value, and its govuk-app-banner-dismiss event's name."
       },
       "icon": {
         "type": "string",
@@ -55,6 +60,11 @@
   "outputs": {
     "events": [
       {
+        "name": "govuk-app-banner-dismiss",
+        "reflects": "dismissed",
+        "description": "When it's closed, by its close button or dismissed being added, with the banner's name as its detail's name."
+      },
+      {
         "name": "click",
         "description": "From its close button, named dismiss, with the banner's name as its value, when it's closed; the banner hides itself. From its link, which goes to its page."
       }
@@ -65,6 +75,7 @@
     "Use the emergency types only for the app's emergency alerts, as on Home, and only one at a time.",
     "Keep what it says to a sentence or two, with a link to find out more.",
     "Let it be closed unless it's an emergency the user must see, as the app's national emergencies can't be.",
+    "Give one that can be closed a name. A page that keeps the journey listens for govuk-app-banner-dismiss, and draws it again with dismissed, so it stays closed.",
     "Use warning, which is proposed, for a warning about something on the screen, such as Stay insured on a vehicle with no tax."
   ],
   "avoid": [

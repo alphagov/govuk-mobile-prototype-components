@@ -1,4 +1,4 @@
-import { bySlot, defineComponent, filled, linkOrButton, materialSymbols } from '../../foundation/component.js'
+import { bySlot, defineComponent, linkOrButton, materialSymbols } from '../../foundation/component.js'
 
 const backgrounds = ['page', 'white', 'grey', 'yellow', 'blue', 'navy', 'green', 'black']
 // The backgrounds the status bar is white over, and black over. Over page,
@@ -22,14 +22,21 @@ const interactive = 'a[href], button, input, select, textarea, label, summary, [
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 /**
- * Where each story is, by its element, kept apart from its attributes, which
- * would draw it again each time they changed: that would restart its timer
- * and lose focus. Drawn again for some other reason, it picks up from here.
+ * Where each story is, by its element. Drawn again, such as for a new label,
+ * it picks up from here, rather than its first screen.
  *   open, presenting   whether it's open, and whether it came up as it did
+ *   closing            going down off the page, still open until it's gone
  *   current            the screen it's on, from 0
  *   paused             paused with the pause button, or by using a screen
  *   holding            paused while a press is held
  *   opener             what opened it, to give focus back to when it closes
+ *
+ * Whether it's open and the screen it's on are the app's to know: a page
+ * keeping the journey draws the story again from them. So they're reflected
+ * in its open and current attributes, and each change is announced with an
+ * event from the element (AGENTS.md). Setting either attribute moves the
+ * story within what it has drawn, rather than drawing it again, which would
+ * restart its timer and lose focus.
  */
 const states = new WeakMap()
 
@@ -43,20 +50,26 @@ function isScreen(node) {
   return node.nodeType === Node.ELEMENT_NODE && node.localName === 'govuk-app-story-screen'
 }
 
+/** The screen an attribute names, counting from 1, as an index from 0, or NaN. */
+function index(value) {
+  return Math.trunc(Number(value)) - 1
+}
+
+/** Sends a story's event, govuk-app-story-WHAT, up from its element. */
+function announce(story, what, detail) {
+  story.dispatchEvent(new CustomEvent(`govuk-app-story-${what}`, { bubbles: true, detail }))
+}
+
 /**
- * Whether a story with an id and `once` has come up already in this browser
- * session, and remembers that it has. A new tab, or a new session, such as
- * each research participant's, starts it fresh.
+ * Sets a story's open and current attributes from its state. Their own
+ * update, below, finds the state already there, so does nothing.
  */
-function seenBefore(id) {
-  const key = `govuk-app-story:${id}`
-  try {
-    if (sessionStorage.getItem(key)) return true
-    sessionStorage.setItem(key, 'seen')
-  } catch {
-    // Storage can be turned off: then it comes up every time.
-  }
-  return false
+function reflect(story) {
+  const state = states.get(story)
+  story.toggleAttribute('open', state.open)
+  // Left off, it's on its first screen, so that needs no attribute.
+  const current = story.hasAttribute('current') || state.current > 0 ? String(state.current + 1) : null
+  if (current !== null && story.getAttribute('current') !== current) story.setAttribute('current', current)
 }
 
 /**
@@ -68,11 +81,14 @@ function prepareStory(data, element) {
   const { behind, rest } = bySlot(data.content, 'behind')
   const screens = rest.filter(isScreen)
   if (!states.has(element)) {
-    const presenting = Boolean(data.present) && !(data.once && filled(element.id) && seenBefore(element.id))
-    const start = Math.trunc(Number(data.current)) - 1
+    const presenting = Boolean(data.present)
+    const start = index(data.current)
     states.set(element, {
       open: Boolean(data.open) || presenting,
       presenting,
+      // Coming up as it's drawn is opening it, so it says so once it's drawn.
+      opening: presenting,
+      closing: false,
       current: Math.min(Math.max(Number.isFinite(start) ? start : 0, 0), Math.max(screens.length - 1, 0)),
       paused: false,
       holding: false,
@@ -94,6 +110,11 @@ function prepareStory(data, element) {
   queueMicrotask(() => {
     show(element)
     if (state.open && state.presenting) element.querySelector('.govuk-app-story__body')?.focus({ preventScroll: true })
+    if (state.opening) {
+      state.opening = false
+      reflect(element)
+      announce(element, 'open')
+    }
   })
   return {
     ...data,
@@ -186,53 +207,97 @@ function show(story, { restart = false } = {}) {
   else delete story.dataset.statusBar
 }
 
-/** Shows the screen at `index`, from 0, if it has one, and plays it. */
-function go(story, index) {
+/**
+ * Shows the screen at `to`, from 0, if it has one, and plays it from its
+ * start, even if it's the one showing, as restart does on the first.
+ */
+function go(story, to) {
   const state = states.get(story)
   const drawn = parts(story)
-  if (!state || !drawn || index < 0 || index >= drawn.screens.length) return
+  if (!state || !drawn || to < 0 || to >= drawn.screens.length) return
   // Focus in the screen being left would be lost when it's hidden, so it
   // goes to the story itself.
   const hadFocus = drawn.screens[state.current]?.contains(document.activeElement)
-  state.current = index
+  const moved = to !== state.current
+  state.current = to
   state.paused = false
   show(story, { restart: true })
   if (hadFocus) drawn.body.focus({ preventScroll: true })
+  if (!moved) return
+  reflect(story)
+  announce(story, 'move', { current: to + 1 })
 }
 
-/** Opens a story from its first screen, coming up over the page. */
+/**
+ * Opens a story on the screen it's on, coming up over the page, and takes
+ * focus, to give back to `opener` when it closes.
+ */
 function open(story, opener) {
   const state = states.get(story)
   const drawn = parts(story)
-  if (!state || !drawn) return
-  Object.assign(state, { open: true, presenting: true, current: 0, paused: false, opener })
+  if (!state || !drawn || (state.open && !state.closing)) return
+  Object.assign(state, { open: true, presenting: true, closing: false, paused: false, opener })
   delete drawn.body.dataset.closing
   delete drawn.body.dataset.present
   void drawn.body.offsetWidth
   drawn.body.dataset.present = ''
   show(story, { restart: true })
   drawn.body.focus({ preventScroll: true })
+  reflect(story)
+  announce(story, 'open')
 }
 
 /** Closes a story, going down off the page, then gives focus back. */
 function close(story) {
+  const state = states.get(story)
   const drawn = parts(story)
-  if (!drawn) return
+  if (!state || !drawn || !state.open || state.closing) return
+  state.closing = true
   if (reducedMotion.matches) closed(story)
   else drawn.body.dataset.closing = ''
 }
 
+/** Once it's gone, it's closed: it says so, and gives focus back. */
 function closed(story) {
   const state = states.get(story)
   const drawn = parts(story)
-  if (!state || !drawn) return
-  state.open = false
-  state.presenting = false
+  if (!state || !drawn || !state.closing) return
+  Object.assign(state, { open: false, presenting: false, closing: false })
   delete drawn.body.dataset.closing
   delete drawn.body.dataset.present
   show(story)
   state.opener?.focus({ preventScroll: true })
   state.opener = null
+  reflect(story)
+  announce(story, 'close')
+}
+
+/**
+ * What setting its open and current attributes does, from outside or as it
+ * reflects its own state, which finds it already there.
+ */
+const update = {
+  open(story, value) {
+    const state = states.get(story)
+    if (!state) return
+    if (value === null) {
+      close(story)
+    } else if (!state.open || state.closing) {
+      // What has focus opened it, such as a link to it on the screen
+      // behind, unless nothing has.
+      const focused = document.activeElement
+      const body = story.querySelector('.govuk-app-story__body')
+      open(story, focused && focused !== document.body && !body?.contains(focused) ? focused : null)
+    }
+  },
+  current(story, value) {
+    const state = states.get(story)
+    const drawn = parts(story)
+    const to = index(value)
+    if (!state || !drawn || !Number.isFinite(to)) return
+    const clamped = Math.min(Math.max(to, 0), drawn.screens.length - 1)
+    if (clamped !== state.current) go(story, clamped)
+  },
 }
 
 /** What a button with name="story" does, by its value. */
@@ -269,18 +334,6 @@ function inScreens(target) {
 }
 
 document.addEventListener('click', event => {
-  // A link to a story on the page, by its id, opens it, such as a story
-  // card's.
-  const link = event.target.closest?.('a[href^="#"]')
-  if (link) {
-    const story = document.getElementById(decodeURIComponent(link.hash.slice(1)))
-    if (story?.localName === 'govuk-app-story') {
-      event.preventDefault()
-      open(story, link)
-      return
-    }
-  }
-
   const story = openStory(event.target)
   if (!story || !event.target.closest('.govuk-app-story__body')) return
   const state = states.get(story)
@@ -370,7 +423,7 @@ document.addEventListener('animationend', event => {
   if (!state) return
   if (event.animationName === 'govuk-app-story-fill' && event.target.closest('.govuk-app-story__segment')?.dataset.state === 'current') {
     go(story, state.current + 1)
-  } else if (event.animationName === 'govuk-app-story-dismiss') {
+  } else if (event.animationName === 'govuk-app-story-dismiss' && event.target.classList.contains('govuk-app-story__body')) {
     closed(story)
   } else if (event.animationName === 'govuk-app-story-present' && state.open && !story.querySelector('.govuk-app-story__body').contains(document.activeElement)) {
     // Brought up as the page loaded, it may have been hidden until the page
@@ -393,8 +446,9 @@ await Promise.all([
     template: new URL('./story.html', import.meta.url),
     styles,
     fonts: [materialSymbols],
-    attributes: ['label', 'open', 'present', 'once', 'autoplay', 'duration', 'current', 'close-href'],
+    attributes: ['label', 'open', 'present', 'autoplay', 'duration', 'current', 'close-href'],
     prepare: prepareStory,
+    update,
   }),
   defineComponent({
     name: 'story-screen',

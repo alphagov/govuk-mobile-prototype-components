@@ -318,14 +318,22 @@ function checkSelector(file, rule, own) {
   }
 }
 
-/** Components send no events of their own, and draw into the light DOM. */
+/**
+ * A component's own events are named after it, govuk-app-NAME-WHAT, so they
+ * can't be taken for a native event bubbling from inside it, and it draws
+ * into the light DOM.
+ */
 function checkScript(file) {
+  const slug = file.split('/').at(-2)
   read(file).split('\n').forEach((text, index) => {
     const line = index + 1
-    if (/new\s+CustomEvent\b/.test(text)) {
-      report('must', file, line, 'Markup and JS: no events of its own', 'A CustomEvent: components send no events of their own. Draw a real link, button or field, and let its events bubble.')
-    } else if (/\.dispatchEvent\(/.test(text)) {
-      report('look', file, line, 'Markup and JS: no events of its own', 'dispatchEvent: fine if it re-sends a real field\'s own event, as the search field does with input when it clears; not if it\'s an event of the component\'s own.')
+    const custom = text.match(/new\s+CustomEvent\(\s*['"`]([^'"`$]*)/)
+    if (custom && !custom[1].startsWith(`govuk-app-${slug}-`)) {
+      report('must', file, line, 'Markup and JS: events of its own', `A CustomEvent named ${custom[1] || 'from a variable'}: a component's own event is named govuk-app-${slug}-WHAT, such as govuk-app-story-close, and only announces a change to the app's state that it reflects in an attribute. For anything else, draw a real link, button or field, and let its events bubble.`)
+    } else if (custom) {
+      report('look', file, line, 'Markup and JS: events of its own', 'Its own event: check it announces a change to the app\'s state, that the change is reflected in an attribute, that it bubbles, and that it\'s in the definition\'s outputs.events, with reflects.')
+    } else if (/\.dispatchEvent\(/.test(text) && !/CustomEvent/.test(text)) {
+      report('look', file, line, 'Markup and JS: events of its own', 'dispatchEvent: fine if it re-sends a real field\'s own event, as the search field does with input when it clears, or sends one of its own, govuk-app-NAME-WHAT.')
     }
     if (/attachShadow\(/.test(text)) {
       report('must', file, line, 'Markup and JS: light DOM', 'attachShadow: components are drawn in the light DOM, from their template, by src/foundation/component.js.')

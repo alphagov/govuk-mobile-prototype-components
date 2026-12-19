@@ -175,6 +175,29 @@ function checkAgainstScript({ slug, ...definition }) {
       throw new Error(`src/components/${slug}/${slug}.json says ${element} reads ${describe(attributes)}, but its script reads ${describe(scripted.get(element))}`)
     }
   }
+
+  // An event reflects its change in an attribute the page can draw it from.
+  for (const event of definition.outputs.events) {
+    if (event.reflects && !Object.hasOwn(definition.inputs.attributes, event.reflects)) {
+      throw new Error(`src/components/${slug}/${slug}.json says ${event.name} reflects ${event.reflects}, but ${definition.element} doesn't read it`)
+    }
+  }
+
+  // The stand-alone script is there, reads what it says, and nothing the
+  // component reads itself: a page without it must still get every input.
+  if (definition.standalone) {
+    const file = path.join('src', 'components', slug, definition.standalone.script)
+    if (!fs.existsSync(path.join(root, file))) throw new Error(`src/components/${slug}/${slug}.json names ${file}, which isn't there`)
+    const source = fs.readFileSync(path.join(root, file), 'utf8')
+    for (const attribute of Object.keys(definition.standalone.attributes)) {
+      if (Object.hasOwn(definition.inputs.attributes, attribute)) {
+        throw new Error(`src/components/${slug}/${slug}.json lists ${attribute} in both inputs and standalone`)
+      }
+      if (!new RegExp(`\\[${attribute}[\\]=]|'${attribute}'`).test(source)) {
+        throw new Error(`src/components/${slug}/${slug}.json says ${file} reads ${attribute}, but it doesn't`)
+      }
+    }
+  }
 }
 
 /**

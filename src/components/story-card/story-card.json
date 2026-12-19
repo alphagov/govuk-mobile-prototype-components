@@ -39,9 +39,14 @@
         "default": false,
         "description": "Shows a button to close it, which hides it."
       },
+      "dismissed": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether it has been closed, which hides it. The card adds it when its close button is pressed, so drawn again from its attributes, it stays closed. Adding it hides the card, and taking it away shows it again."
+      },
       "name": {
         "type": "string",
-        "description": "Tells the card apart when it's closed: its close button's value."
+        "description": "Tells the card apart when it's closed: its close button's value, and its govuk-app-story-card-dismiss event's name."
       }
     },
     "content": "What it says below its title, a sentence. Optionally, a picture beside it, such as an <img>, with slot=\"image\".",
@@ -55,6 +60,11 @@
   "outputs": {
     "events": [
       {
+        "name": "govuk-app-story-card-dismiss",
+        "reflects": "dismissed",
+        "description": "When it's closed, by its close button or dismissed being added, with the card's name as its detail's name."
+      },
+      {
         "name": "click",
         "description": "From the link it draws, which opens its story, or goes to its page. From its close button, named dismiss, with the card's name as its value, when it's closed; the card hides itself."
       }
@@ -63,7 +73,7 @@
   "rules": [
     "Put it at the top of Home, below the header, where the app puts its banners, and only one at a time.",
     "Say what's in the story in its title, and why it's for the user now, such as Turning 16: see what’s new.",
-    "Let it be closed: it's something to see, not something the user must do.",
+    "Let it be closed: it's something to see, not something the user must do. Give it a name, and a page that keeps the journey listens for govuk-app-story-card-dismiss, and draws it again with dismissed, so it stays closed.",
     "Give it the colour of the story's first screen, so opening it feels like going into the card."
   ],
   "avoid": [
